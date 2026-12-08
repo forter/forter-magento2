@@ -179,6 +179,11 @@ class Order
 
     private function handleAdyenPaypal($result, $notificationAdditionalData, $notification, $order, $method)
     {
+        $paymentAdditionalData = $order->getPayment()->getAdditionalInformation('additionalData');
+        if (!is_array($paymentAdditionalData)) {
+            $paymentAdditionalData = [];
+        }
+
         if (isset($notificationAdditionalData['paypalPayerId'])) {
             $result['payment'][0]['paypal']['payerId']= $notificationAdditionalData['paypalPayerId'];
         } else {
@@ -203,6 +208,10 @@ class Order
             $result['payment'][0]['paypal']['paymentStatus']= $notificationAdditionalData['paypalPaymentStatus'];
         } elseif (isset($notificationAdditionalData['paypalPayerStatus'])) {
             $result['payment'][0]['paypal']['paymentStatus']= $notificationAdditionalData['paypalPayerStatus'];
+        } elseif (isset($paymentAdditionalData['paypalPaymentStatus'])) {
+            $result['payment'][0]['paypal']['paymentStatus'] = $paymentAdditionalData['paypalPaymentStatus'];
+        } elseif (isset($paymentAdditionalData['paypalPayerStatus'])) {
+            $result['payment'][0]['paypal']['paymentStatus'] = $paymentAdditionalData['paypalPayerStatus'];
         }
 
         if (isset($notificationAdditionalData['paypalProtectionEligibility'])) {
